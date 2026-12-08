@@ -360,7 +360,7 @@ class LinksAwakeningWorld(World):
         if self.multiworld.plando_options & self.multiworld.plando_options.connections:
             entrance_plando = self.options.entrance_plando.value
         if self.multiworld.plando_options & self.multiworld.plando_options.bosses:
-            boss_plando = {int(k): boss_to_dungeon_index[v] for k, v in self.options.boss_plando.value.items()}
+            boss_plando = {int(k[-1]): boss_to_dungeon_index[v] for k, v in self.options.boss_plando.value.items()}
             miniboss_plando = self.options.miniboss_plando.value
 
         if self.options.world_setup_seed.value:
