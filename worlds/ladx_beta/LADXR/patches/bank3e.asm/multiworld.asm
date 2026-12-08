@@ -166,9 +166,12 @@ MainLoop:
     ret  c
 
     ld   a, [wMWCommand]
-    ; check bits 5 and 6 at once
-    cp   $A0 ; 1010_0000
-    jp   nc, .storedSends
+    
+    bit  5, a
+    jp   nz, .sendPrecollected
+    
+    bit  6, a
+    jp   nz, .sendFromSram
 
     bit  2, a
     jr   z, .giveItem
@@ -266,11 +269,7 @@ MainLoop:
     res  7, [hl]
     ret
 
-.storedSends:
-    bit  6, a
-    jr   nz, .sendFromSram
-
-    ; send precollected
+.sendPrecollected:
     ld   a, [wMWRecvIndexHi]
     ld   [wMWMultipurposeC], a
     ld   b, a
