@@ -171,9 +171,9 @@ DDFD:wMWMultipurposeD
 DDFE:wMWMultipurposeE
 DDFF:wMWMultipurposeF
 
-DE10:wZolSpawnCount
-DE11:wCuccoSpawnCount
-DE12:wDropBombSpawnCount
+DE10:wUnusedDE10
+DE11:wSpawnCount
+DE12:wSpawnType
 DE13:wLinkSpawnDelay
 
 FF00:rP1

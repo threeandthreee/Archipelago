@@ -111,7 +111,7 @@ class MWCommands(IntEnum):
     # bit 2: collect location (cd=location_address, e=location_mask) TODO: check dungeon key (mp_b?)
     # bit 3,4: clear trade item (f=trade_mask)
     # bit 5: run through item sends for precollected items stored on rom (shouldnt be triggered from client)
-    # bit 6: unused
+    # bit 6: give items stored in sram
     # bit 7: no commands happen unless this is set, the gb will unset this bit
     #        after executing the command allowing for confirmation in client
     NONE =                 0b00000000
@@ -122,7 +122,7 @@ class MWCommands(IntEnum):
     CLEAR_TRADE_1 =        0b00001000
     CLEAR_TRADE_2 =        0b00010000
     PROCESS_PRECOLLECTED = 0b00100011
-    UNUSED =               0b01000000
+    SRAM_SEND =            0b01000011
     EXECUTE_COMMAND =      0b10000000
 
 

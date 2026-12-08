@@ -16,7 +16,7 @@ from .Common import *
 from .ForeignItemIcons import ForeignItemIconMatcher
 from .Items import (LinksAwakeningItem, ladxr_to_ap_item_name, ap_to_ladxr_item_name, links_awakening_items,
     links_awakening_items_by_name, links_awakening_item_name_groups, dropped_key_and_chest_only,
-    item_prefixes_to_skip_text_in_prefill, start_items_to_block_by_prefix, rupees)
+    start_items_to_block_by_prefix, rupees)
 from .LADXR.itempool import DEFAULT_ITEM_POOL, ItemPool as LADXRItemPool
 from .LADXR.locations.instrument import Instrument
 from .LADXR.locations.itemInfo import ItemInfo as LADXRItemInfo
@@ -27,7 +27,7 @@ from .LADXR.settings import Settings as LADXRSettings
 from .LADXR.worldSetup import WorldSetup as LADXRWorldSetup
 from .LADXR.hints import generate_hint_texts
 from .Locations import (LinksAwakeningLocation, LinksAwakeningRegion, create_regions_from_ladxr,
-    links_awakening_location_name_to_id, links_awakening_location_name_groups, dungeon_info)
+    links_awakening_location_name_to_id, links_awakening_location_name_groups, dungeon_info, boss_to_dungeon_index)
 from .Options import (DungeonItemShuffle, ShuffleInstruments, LinksAwakeningOptions, ladx_option_groups,
     convert_ap_options_to_ladxr)
 from .Rom import LADXProcedurePatch, write_patch_data
@@ -646,13 +646,6 @@ class LinksAwakeningWorld(World):
         fill_restrictive(self.multiworld, partial_all_state, all_dungeon_locs_to_fill, all_dungeon_items_to_fill, lock=True, single_player_placement=True, allow_partial=False)
 
     def post_fill(self):
-        # sort precollected for better processing in game
-        def sort_key(item):
-            if any(x for x in item_prefixes_to_skip_text_in_prefill if item.item_data.ladxr_id.startswith(x)):
-                return 1
-            return 0
-        self.multiworld.precollected_items[self.player].sort(key=sort_key)
-
         self.ladx_in_game_hints = generate_hint_texts(self)
 
     def generate_output(self, output_directory: str):
