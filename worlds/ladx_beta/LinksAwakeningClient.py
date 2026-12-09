@@ -808,6 +808,7 @@ class LinksAwakeningContext(CommonContext):
             if self.client.tracker:
                 checked_checks = set(self.client.tracker.all_checks) - set(self.client.tracker.remaining_checks)
                 self.add_linked_items(checked_checks)
+                self.client.tracker.updateForBossMapping(self.slot_data["boss_mapping"])
 
         # TODO - use watcher_event
         if cmd == "ReceivedItems":
