@@ -959,6 +959,7 @@ class ForeignItemIcons(Choice, LADXROption):
     option_indicate_progression = 1
     default = option_guess_by_name
     ladxr_name = 'foreignitemicons'
+    may_override = Override.NOT_RACE
 
 
 class Follower(Choice, LADXROption):

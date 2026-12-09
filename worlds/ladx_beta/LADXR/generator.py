@@ -67,6 +67,7 @@ from .logic import Logic as LADXRLogic
 from .settings import Settings as LADXRSettings
 from .worldSetup import WorldSetup as LADXRWorldSetup
 from .locations.keyLocation import KeyLocation
+from ..ForeignItemIcons import ForeignItemIconMatcher
 
 
 class VersionError(Exception):
@@ -90,7 +91,12 @@ def generateRom(base_rom: bytes, args, patch_data: Dict):
             f"was generated on ({generated_version.as_simple_string()})"
         )
 
-    random.seed(patch_data["seed"] + patch_data["player"])
+    def re_seed(random):
+        if patch_data["world_setup_seed"]:
+            random.seed(f"{patch_data['world_setup_seed']}{patch_data['seed']}")
+        else:
+            random.seed(f"{patch_data['seed']}{patch_data['player']}")
+    re_seed(random)
     multi_key = binascii.unhexlify(patch_data["multi_key"].encode())
 
     ladxr_settings = LADXRSettings(patch_data["ladxr_settings_dict"])
@@ -104,16 +110,32 @@ def generateRom(base_rom: bytes, args, patch_data: Dict):
     world_setup.excluded_dungeons = patch_data["world_setup"]["excluded_dungeons"]
     ladxr_logic = LADXRLogic(configuration_options=ladxr_settings, world_setup=world_setup)
     item_list = [item for item in ladxr_logic.iteminfo_list if not isinstance(item, KeyLocation)]
+    matcher = ForeignItemIconMatcher()
     for spot in patch_data["rom_item_placements"]:
         ladxr_item = next((item for item in item_list if item.nameId == spot["name_id"]), None)
         if not ladxr_item:
             continue
-        ladxr_item.item = spot["item"][1:] if spot["item"].startswith('*') else spot["item"]
+
+        ladxr_item.mw = min(spot["item_owner"], 101)
         ladxr_item.custom_item_name = spot["custom_item_name"]
-        mw = None
-        if patch_data["player"] != spot["item_owner"]:
-            mw = min(spot["item_owner"], 101)
-        ladxr_item.mw = mw
+
+        # determine which icon to use
+        # our item: just use the proper icon
+        if spot["item_owner"] == patch_data["player"]:
+            ladxr_item.item = spot["ladxr_id"]
+            ladxr_item.mw = None
+        # use AP icon based on priority level
+        elif ladxr_settings.foreignitemicons == "indicateprogression":
+            ladxr_item.name = f"ARCHIPELAGO_{spot['priority']}"
+        # another ladx world: use the proper icon
+        elif spot["ladxr_id"]:
+            ladxr_item.item = spot["ladxr_id"]
+        # foreign icon matching
+        else:
+            ladxr_item.item = matcher.get_icon_for_other_world(spot["custom_item_name"], spot["game"])
+
+        if ladxr_item.item.startswith('*'):
+            ladxr_item.item = ladxr_item.item[1:]
 
     rom_patches = []
     rom = ROMWithTables(base_rom, rom_patches)
@@ -278,7 +300,7 @@ def generateRom(base_rom: bytes, args, patch_data: Dict):
     patches.core.addBootsControls(rom, ladxr_settings.bootscontrols)
     patches.saveVictory.saveVictory(rom)
 
-    random.seed(patch_data["seed"] + patch_data["player"])
+    re_seed(random)
     hints.addHints(rom, random, patch_data["hint_texts"])
 
     if world_setup.goal == "raft":
@@ -301,9 +323,8 @@ def generateRom(base_rom: bytes, args, patch_data: Dict):
     patches.enemies.changeBosses(rom, world_setup.boss_mapping)
     patches.enemies.changeMiniBosses(rom, world_setup.miniboss_mapping)
     if ladxr_settings.enemies == "overworld":
-        world_setup_seed = patch_data["world_setup_seed"]
-        world_setup_rnd = random.Random(f"{world_setup_seed}{patch_data['seed']}") if world_setup_seed else random
-        patches.enemies.randomizeEnemies(rom, world_setup_rnd)
+        re_seed(random)
+        patches.enemies.randomizeEnemies(rom, random)
 
     if not args.romdebugmode:
         patches.core.addFrameCounter(rom, len(item_list))
@@ -364,7 +385,7 @@ def generateRom(base_rom: bytes, args, patch_data: Dict):
         excluded_texts = [ rom.texts[excluded_id] for excluded_id in excluded_ids]
         buckets = defaultdict(list)
         # For each ROM bank, shuffle text within the bank
-        random.seed(patch_data["seed"] + patch_data["player"])
+        re_seed(random)
         for n, data in enumerate(rom.texts._PointerTable__data):
             # Don't muck up which text boxes are questions and which are statements
             if type(data) != int and data and data != b'\xFF' and data not in excluded_texts:
@@ -410,7 +431,7 @@ def generateRom(base_rom: bytes, args, patch_data: Dict):
                     'impossible': (3, 16),
                 }
                 def speed():
-                    random.seed(patch_data["seed"] + patch_data["player"])
+                    re_seed(random)
                     return random.randint(*speeds[ladxr_settings.trendygame])
                 rom.banks[0x4][0x76A0-0x4000] = 0xFF - speed()
                 rom.banks[0x4][0x76A2-0x4000] = speed()
