@@ -972,6 +972,7 @@ class Follower(Choice, LADXROption):
     option_ghost = 3
     option_yip_yip = 4
     ladxr_name = 'follower'
+    may_override = Override.NOT_RACE
 
 
 class CondenseDungeons(OptionSet, Rich):
@@ -1050,8 +1051,8 @@ ladx_option_groups = [
         TrendyGame,
     ]),
     OptionGroup("Miscellaneous", [
-        HardMode,
         Stealing,
+        HardMode,
         BlockFreePowder,
         DeathLink,
     ]),
