@@ -12,7 +12,7 @@ PANELS_BY_ROOM: Dict[str, Dict[str, Panel]] = {}
 PANEL_DOORS_BY_ROOM: Dict[str, Dict[str, PanelDoor]] = {}
 PAINTINGS: Dict[str, Painting] = {}
 
-PROGRESSIVE_ITEMS: List[str] = []
+PROGRESSIVE_ITEMS: Set[str] = set()
 PROGRESSIVE_DOORS_BY_ROOM: Dict[str, Dict[str, Progression]] = {}
 PROGRESSIVE_PANELS_BY_ROOM: Dict[str, Dict[str, Progression]] = {}
 
@@ -29,7 +29,6 @@ SPECIAL_ITEM_IDS: Dict[str, int] = {}
 PANEL_LOCATION_IDS: Dict[str, Dict[str, int]] = {}
 DOOR_LOCATION_IDS: Dict[str, Dict[str, int]] = {}
 DOOR_ITEM_IDS: Dict[str, Dict[str, int]] = {}
-DOOR_GENERAL_IDS: Dict[str, Dict[str, int]] = {}
 DOOR_GROUP_ITEM_IDS: Dict[str, int] = {}
 PANEL_DOOR_ITEM_IDS: Dict[str, Dict[str, int]] = {}
 PANEL_GROUP_ITEM_IDS: Dict[str, int] = {}
@@ -64,13 +63,6 @@ def get_door_item_id(room: str, name: str):
         raise Exception(f"Item ID for door {room} - {name} not found in ids.yaml.")
 
     return DOOR_ITEM_IDS[room][name]
-
-
-def get_door_general_id(room: str, name: str):
-    if room not in DOOR_GENERAL_IDS or name not in DOOR_GENERAL_IDS[room]:
-        raise Exception(f"General ID for door {room} - {name} not found in ids.yaml.")
-
-    return DOOR_GENERAL_IDS[room][name]
 
 
 def get_door_group_item_id(name: str):
@@ -124,7 +116,7 @@ def load_static_data_from_file():
     DOORS_BY_ROOM.update(pickdata["DOORS_BY_ROOM"])
     PANELS_BY_ROOM.update(pickdata["PANELS_BY_ROOM"])
     PANEL_DOORS_BY_ROOM.update(pickdata["PANEL_DOORS_BY_ROOM"])
-    PROGRESSIVE_ITEMS.extend(pickdata["PROGRESSIVE_ITEMS"])
+    PROGRESSIVE_ITEMS.update(pickdata["PROGRESSIVE_ITEMS"])
     PROGRESSIVE_DOORS_BY_ROOM.update(pickdata["PROGRESSIVE_DOORS_BY_ROOM"])
     PROGRESSIVE_PANELS_BY_ROOM.update(pickdata["PROGRESSIVE_PANELS_BY_ROOM"])
     PAINTING_ENTRANCES = pickdata["PAINTING_ENTRANCES"]
@@ -138,7 +130,6 @@ def load_static_data_from_file():
     PANEL_LOCATION_IDS.update(pickdata["PANEL_LOCATION_IDS"])
     DOOR_LOCATION_IDS.update(pickdata["DOOR_LOCATION_IDS"])
     DOOR_ITEM_IDS.update(pickdata["DOOR_ITEM_IDS"])
-    DOOR_GENERAL_IDS.update(pickdata["DOOR_GENERAL_IDS"])
     DOOR_GROUP_ITEM_IDS.update(pickdata["DOOR_GROUP_ITEM_IDS"])
     PANEL_DOOR_ITEM_IDS.update(pickdata["PANEL_DOOR_ITEM_IDS"])
     PANEL_GROUP_ITEM_IDS.update(pickdata["PANEL_GROUP_ITEM_IDS"])
