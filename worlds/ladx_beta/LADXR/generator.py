@@ -126,7 +126,7 @@ def generateRom(base_rom: bytes, args, patch_data: Dict):
             ladxr_item.mw = None
         # use AP icon based on priority level
         elif ladxr_settings.foreignitemicons == "indicateprogression":
-            ladxr_item.name = f"ARCHIPELAGO_{spot['priority']}"
+            ladxr_item.item = f"ARCHIPELAGO_{spot['priority']}"
         # another ladx world: use the proper icon
         elif spot["ladxr_id"]:
             ladxr_item.item = spot["ladxr_id"]
