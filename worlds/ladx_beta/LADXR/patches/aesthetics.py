@@ -191,8 +191,10 @@ def getMarinStartingText(rnd):
     lines.extend(ap_lines)
 
     line = rnd.choice(lines).strip().decode("unicode_escape").replace("<marinLinesAmount>", str(len(lines)))
-    line = re.sub(r'<rnd(?:(-?\d+),)?(-?\d+)>', lambda m: randomNumber(int(m.group(1)) if m.group(1) != None else 1, int(m.group(2))+1, rnd), line)
-    line = re.sub(r'<ord(?:(-?\d+),)?(-?\d+)>', lambda m: randomOrdinal(int(m.group(1)) if m.group(1) != None else 1, int(m.group(2))+1, rnd), line)
+    line = re.sub(r'<rnd(?:(-?\d+),)?(-?\d+)>',
+        lambda m: randomNumber(int(m.group(1)) if m.group(1) != None else 1, int(m.group(2))+1, rnd), line)
+    line = re.sub(r'<ord(?:(-?\d+),)?(-?\d+)>',
+        lambda m: randomOrdinal(int(m.group(1)) if m.group(1) != None else 1, int(m.group(2))+1, rnd), line)
 
     return formatText(line)
     
