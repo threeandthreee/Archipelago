@@ -441,13 +441,6 @@ noChange:
         else:
             rom.room_sprite_data_indoor[room_nr - 0x100] = data
 
-
-def add_ap_icons(rom):
-    # write over bingo board, same place upstream puts alttp hammer
-    ap_icons = bytearray(pkgutil.get_data(__name__, "apicon.bin"))
-    rom.banks[0x3F][0x2800+0x520:0x2800+0x520+0x20] = ap_icons
-
-
 def bin_to_rgb(word):
     red   = word & 0b11111
     word >>= 5

@@ -246,8 +246,11 @@ def generateRom(base_rom: bytes, args, patch_data: Dict):
     if ladxr_settings.musicchange == 'always':
         patches.aesthetics.noSwordMusic(rom)
     patches.aesthetics.reduceMessageLengths(rom, random)
+    patches.endscreen.updateEndScreen(rom, random)
+    hints.addHints(rom, random, patch_data["hint_texts"])
     patches.aesthetics.allowColorDungeonSpritesEverywhere(rom)
     if ladxr_settings.music == 'shuffled':
+        re_seed(random)
         patches.music.randomizeMusic(rom, random)
     elif ladxr_settings.music == 'off':
         patches.music.noMusic(rom)
@@ -275,7 +278,6 @@ def generateRom(base_rom: bytes, args, patch_data: Dict):
         patches.aesthetics.removeLowHPBeep(rom)
     if 0 <= int(ladxr_settings.linkspalette):
         patches.aesthetics.forceLinksPalette(rom, int(ladxr_settings.linkspalette))
-    patches.aesthetics.add_ap_icons(rom)
     if args.romdebugmode:
         # The default rom has this build in, just need to set a flag and we get this save.
         rom.patch(0, 0x0003, "00", "01")
@@ -298,10 +300,7 @@ def generateRom(base_rom: bytes, args, patch_data: Dict):
         patches.core.quickswap(rom, 0)
 
     patches.core.addBootsControls(rom, ladxr_settings.bootscontrols)
-    patches.saveVictory.saveVictory(rom)
-
-    re_seed(random)
-    hints.addHints(rom, random, patch_data["hint_texts"])
+    patches.saveVictory.saveVictory(rom)    
 
     if world_setup.goal == "raft":
         patches.goal.setRaftGoal(rom)
@@ -335,7 +334,6 @@ def generateRom(base_rom: bytes, args, patch_data: Dict):
     patches.titleScreen.setRomInfo(rom, patch_data)
     if ladxr_settings.aptitlescreen:
         patches.titleScreen.setTitleGraphics(rom)
-    patches.endscreen.updateEndScreen(rom)
     patches.aesthetics.updateSpriteData(rom)
     if args.doubletrouble:
         patches.enemies.doubleTrouble(rom)
@@ -430,8 +428,8 @@ def generateRom(base_rom: bytes, args, patch_data: Dict):
                     'hardest': (3, 8),
                     'impossible': (3, 16),
                 }
+                re_seed(random)
                 def speed():
-                    re_seed(random)
                     return random.randint(*speeds[ladxr_settings.trendygame])
                 rom.banks[0x4][0x76A0-0x4000] = 0xFF - speed()
                 rom.banks[0x4][0x76A2-0x4000] = speed()
