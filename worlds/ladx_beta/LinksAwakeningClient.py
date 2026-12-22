@@ -873,6 +873,7 @@ class LinksAwakeningContext(CommonContext):
                     await self.sync()
 
                 await self.client.wait_and_init_tracker(self.magpie)
+                self.client.tracker.updateForBossMapping(self.slot_data['boss_mapping'])
 
                 min_tick_duration = 0.1
                 last_tick = time.time()
